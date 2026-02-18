@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aemeath · stat grading (aether theme) · GitHub</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: #0b0712;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px;
+    }
+    .card {
+      max-width: 860px;
+      width: 100%;
+      background: linear-gradient(145deg, #19152a 0%, #221e35 100%);
+      border-radius: 32px;
+      padding: 2rem 2.2rem 1.8rem;
+      box-shadow: 0 25px 40px -12px #040109, 0 0 0 1px #b597e6 inset;
+      border: 1px solid #5f4c8c;
+      position: relative;
+    }
+    .beta-ribbon {
+      position: absolute;
+      top: -5px;
+      right: 20px;
+      background: linear-gradient(145deg, #cbb3ff, #9d7bd9);
+      color: #170f2c;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 0.3rem 1.2rem;
+      border-radius: 0 0 30px 30px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 5px 0 #4f3d7a, 0 8px 12px rgba(0,0,0,0.5);
+      border: 1px solid #e3ceff;
+      border-top: none;
+      z-index: 10;
+    }
+    .beta-ribbon::before, .beta-ribbon::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      width: 14px;
+      height: 10px;
+      background: #4f3d7a;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    .beta-ribbon::before {
+      left: -8px;
+      transform: rotate(90deg);
+    }
+    .beta-ribbon::after {
+      right: -8px;
+      transform: rotate(-90deg);
+    }
+    .title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #e8d7ff;
+      text-shadow: 0 2px 0 #4a367c, 0 0 12px #b294ff;
+      margin: 0 0 0.25rem 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    /* the small "aetherial" span has been removed as requested */
+    .divider {
+      border: none;
+      border-top: 2px dashed #6c5a9e;
+      margin: 1.3rem 0 1.5rem 0;
+    }
+    .section {
+      background: #1d1730;
+      border-radius: 24px;
+      padding: 1.2rem 1.6rem;
+      margin-bottom: 1.6rem;
+      border-left: 6px solid #b587f0;
+      box-shadow: 0 6px 0 #0e0b1a;
+    }
+    .section-header {
+      font-weight: 600;
+      color: #cfbfff;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-header i {
+      font-size: 1.2rem;
+      color: #c7adff;
+    }
+    .scale-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 2rem;
+      justify-content: flex-start;
+      background: #221e35;
+      padding: 0.8rem 1.2rem;
+      border-radius: 18px;
+      font-weight: 500;
+      border: 1px solid #4f3f79;
+    }
+    .scale-item {
+      color: #cfc1ee;
+      font-size: 1rem;
+    }
+    .scale-item strong {
+      color: #f0dcff;
+      font-family: 'Monaco', 'Menlo', monospace;
+      margin-right: 4px;
+      background: #342b51;
+      padding: 0.1rem 0.5rem;
+      border-radius: 30px;
+    }
+    .perfect-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.8rem 1.2rem;
+      background: #221e35;
+      padding: 1rem 1.4rem;
+      border-radius: 18px;
+      border: 1px solid #6b51b3;
+    }
+    .stat-label {
+      color: #cabcf2;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-label .value {
+      font-family: 'JetBrains Mono', monospace;
+      color: #f2e3ff;
+      font-weight: 600;
+      background: #352e53;
+      padding: 0.15rem 0.8rem;
+      border-radius: 30px;
+      margin-left: 6px;
+      font-size: 0.9rem;
+      border: 1px solid #8b70cf;
+    }
+    .input-area {
+      background: #131021;
+      border-radius: 28px;
+      padding: 1.8rem 1.8rem 1.5rem 1.8rem;
+      border: 1px solid #6a55a3;
+      box-shadow: inset 0 2px 5px #040109;
+    }
+    .input-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .input-row label {
+      color: #dcccff;
+      font-weight: 500;
+      font-size: 1.1rem;
+      min-width: 150px;
+      text-shadow: 0 1px 2px #221c33;
+    }
+    .input-row label::after {
+      content: " →";
+      opacity: 0.7;
+      margin-left: 5px;
+      color: #aa95dc;
+    }
+    .input-row input {
+      background: #251f3b;
+      border: 2px solid #64509c;
+      border-radius: 40px;
+      padding: 0.7rem 1.2rem;
+      font-size: 1.1rem;
+      font-weight: 500;
+      width: 180px;
+      color: #f0e2ff;
+      text-align: right;
+      outline: none;
+      transition: 0.15s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .input-row input:focus {
+      border-color: #cbadff;
+      box-shadow: 0 0 0 3px rgba(172, 126, 255, 0.35);
+    }
+    .input-row input::placeholder {
+      color: #685c92;
+      font-size: 0.9rem;
+    }
+    .total-box {
+      background: #1f1935;
+      border-radius: 3rem;
+      padding: 0.9rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.4rem;
+      border: 2px solid #b693fe;
+      margin: 0.5rem 0 1.2rem 0;
+    }
+    .total-label {
+      color: #e4d2ff;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .total-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: #fbeeff;
+      background: #2c2348;
+      padding: 0.2rem 1.4rem;
+      border-radius: 40px;
+      font-size: 1.8rem;
+      border: 1px solid #a887f0;
+    }
+    .calc-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem 1.2rem;
+      background: #1f1935;
+      padding: 1.2rem 1.8rem;
+      border-radius: 48px;
+      margin: 1rem 0;
+      font-size: 1.2rem;
+      border: 1px solid #7a62be;
+    }
+    .calc-row .text {
+      color: #d3befc;
+    }
+    .calc-row .percent-result {
+      background: #110e22;
+      padding: 0.2rem 1.2rem;
+      border-radius: 60px;
+      border: 2px solid #9f84e6;
+      color: #f3e2ff;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 1.8rem;
+      margin-left: auto;
+    }
+    .grade-badge {
+      background: #1e1738;
+      border-radius: 60px;
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 3px solid #c6a6ff;
+    }
+    .grade-label {
+      color: #e0ccff;
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .grade-value {
+      font-size: 3.2rem;
+      font-weight: 800;
+      background: linear-gradient(145deg, #f2dcff, #cbadff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 12px #aa7eff);
+      letter-spacing: 2px;
+    }
+    .btn-calc {
+      background: linear-gradient(145deg, #ae8df5, #7a5fd0);
+      border: none;
+      padding: 0.9rem 2.5rem;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #0e0b1c;
+      cursor: pointer;
+      transition: 0.1s;
+      box-shadow: 0 7px 0 #4f3d87;
+      transform: translateY(0);
+      border: 1px solid #dbbcff;
+      margin-right: 10px;
+      text-shadow: 0 1px 0 #dac3ff;
+    }
+    .btn-calc:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #4f3d87;
+    }
+    .btn-calc:hover {
+      background: linear-gradient(145deg, #c3a6ff, #9479e0);
+    }
+    .footer-credit {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.2rem;
+      color: #7e6cb0;
+      font-size: 0.9rem;
+      border-top: 1px dashed #56468b;
+      padding-top: 1rem;
+    }
+    .credit-link {
+      color: #cbadff;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 2px dotted #9b82d9;
+    }
+    .credit-link:hover {
+      color: #ebd5ff;
+      border-bottom: 2px solid #dbbaff;
+    }
+    .disclaimer {
+      color: #b19bdd;
+      font-size: 0.85rem;
+      background: #1c1533;
+      padding: 0.7rem 1.2rem;
+      border-radius: 40px;
+      margin-top: 1rem;
+      border: 1px solid #7e65b9;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .disclaimer a {
+      color: #e2cbff;
+      font-weight: 600;
+      text-decoration: underline dotted #b392ff;
+    }
+    .disclaimer a:hover {
+      color: white;
+    }
+    .footnote {
+      color: #7b69ad;
+      font-size: 0.8rem;
+      text-align: right;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .error-shake {
+      animation: shake 0.15s ease 2;
+    }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+      100% { transform: translateX(0); }
+    }
+    /* github micro style */
+    .github-corner {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="beta-ribbon">⚡ BETA · GITHUB</div>
+
+  <div class="title">
+    ⚡ AEMEATH GRADING SHEET
+    <!-- "aetherial" span completely removed -->
+  </div>
+  <hr class="divider">
+
+  <!-- grading scale -->
+  <div class="section">
+    <div class="section-header"><i>📊</i> THE GRADING SCALE</div>
+    <div class="scale-grid">
+      <div class="scale-item"><strong>SS :</strong> 98% – 100%</div>
+      <div class="scale-item"><strong>S :</strong> 95% – 97%</div>
+      <div class="scale-item"><strong>A :</strong> 90% – 94%</div>
+      <div class="scale-item"><strong>B :</strong> 80% – 89%</div>
+      <div class="scale-item"><strong>C :</strong> 50% – 79%</div>
+      <div class="scale-item"><strong>Fail :</strong> Below 50%</div>
+    </div>
+  </div>
+
+  <!-- perfect target -->
+  <div class="section">
+    <div class="section-header"><i>🎯</i> 100% MAX STAT TARGET (The "Perfect" Build)</div>
+    <div class="perfect-stats">
+      <div class="stat-label">attack <span class="value">2243</span></div>
+      <div class="stat-label">crit damage <span class="value">319</span></div>
+      <div class="stat-label">crit rate <span class="value">81.8</span></div>
+      <div class="stat-label">energy regen <span class="value">62</span></div>
+      <div class="stat-label">liberation damage <span class="value">111</span></div>
+    </div>
+    <div style="color:#aa96d2; font-size:0.9rem; margin-top:8px; padding-left:10px;">
+      <span class="mono">⟡ total sum = 2243 + 319 + 81.8 + 62 + 111 = <strong style="color:#ddc5ff;">2816.8</strong>  (display uses 2716? check note)</span>
+    </div>
+  </div>
+
+  <!-- input fields -->
+  <div class="input-area">
+    <div style="color:#d7c2ff; margin-bottom:22px; font-size:1.2rem; font-weight:500; letter-spacing:0.3px;">
+      ✏️ INPUT YOUR AEMEATH SUBSTATS BELOW
+      <div style="font-size:0.8rem; color:#9886c4;">(add all substats from all Echoes – no main stats)</div>
+    </div>
+
+    <div class="input-grid">
+      <div class="input-row">
+        <label>attack</label>
+        <input type="number" id="attack" step="0.1" min="0" value="0" placeholder="0.0">
+      </div>
+      <div class="input-row">
+        <label>crit rate</label>
+        <input type="number" id="critRate" step="0.1" min="0" value="0" placeholder="0.0">
+      </div>
+      <div class="input-row">
+        <label>crit damage</label>
+        <input type="number" id="critDmg" step="0.1" min="0" value="0" placeholder="0.0">
+      </div>
+      <div class="input-row">
+        <label>liberation damage</label>
+        <input type="number" id="libDmg" step="0.1" min="0" value="0" placeholder="0.0">
+      </div>
+      <div class="input-row">
+        <label>energy regen</label>
+        <input type="number" id="energyRegen" step="0.1" min="0" value="0" placeholder="0.0">
+      </div>
+    </div>
+
+    <!-- dynamic total -->
+    <div class="total-box">
+      <span class="total-label">📦 YOUR TOTAL</span>
+      <span class="total-number" id="totalDisplay">0.0</span>
+    </div>
+
+    <!-- calculation row (your total / 2716) ×100  -->
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px;">
+      <button class="btn-calc" id="calcBtn">⟳ CALCULATE GRADE</button>
+      <span style="color:#b7a3e6;">(based on /2716 scale)</span>
+    </div>
+
+    <div class="calc-row">
+      <span class="text">(Your Total / 2716) x 100 =</span>
+      <span class="percent-result" id="percentVal">0.00%</span>
+    </div>
+
+    <!-- final grade -->
+    <div class="grade-badge" id="gradeBox">
+      <span class="grade-label">🏆 FINAL GRADE</span>
+      <span class="grade-value" id="gradeResult">—</span>
+    </div>
+
+    <!-- footer with credit link (x / twitter) + DISCLAIMER -->
+    <div class="footer-credit">
+      <span class="footnote">⚡ theme inspired by Aemeath · Wuthering Waves</span>
+      <a href="https://x.com/shiraito983" target="_blank" class="credit-link">🕊️ @shiraito983</a>
+    </div>
+    
+    <!-- DISCLAIMER BLOCK (exact wording) -->
+    <div class="disclaimer">
+      ⚠️ The maximum stats may be inaccurate due to a lack of data. If you wish to suggest a correction, dm me by the link below.
+    </div>
+
+    <div class="footnote" style="text-align:left; margin-top:2px;">
+      perfect target sum = 2816.8 | sheet uses 2716 denominator. grades based on percentage.
+    </div>
+  </div>
+  <!-- tiny github hint (optional) -->
+  <div style="text-align:center; margin-top:15px; opacity:0.6; color:#6f5e99; font-size:0.75rem;">
+    🌐 hosted on github – ready to push
+  </div>
+</div>
+
+<script>
+  (function() {
+    // grab inputs
+    const attackInp = document.getElementById('attack');
+    const critRateInp = document.getElementById('critRate');
+    const critDmgInp = document.getElementById('critDmg');
+    const libDmgInp = document.getElementById('libDmg');
+    const energyInp = document.getElementById('energyRegen');
+    const totalSpan = document.getElementById('totalDisplay');
+    const percentSpan = document.getElementById('percentVal');
+    const gradeSpan = document.getElementById('gradeResult');
+    const calcBtn = document.getElementById('calcBtn');
+    const gradeBox = document.getElementById('gradeBox');
+
+    const DENOMINATOR = 2716;  // as explicitly mentioned in sheet: (Your Total /2716)x 100
+
+    // helper to get numeric value from input, default 0
+    function getNumeric(input) {
+      let val = parseFloat(input.value);
+      return isNaN(val) ? 0 : val;
+    }
+
+    // update total live
+    function updateTotalOnly() {
+      let a = getNumeric(attackInp);
+      let cr = getNumeric(critRateInp);
+      let cd = getNumeric(critDmgInp);
+      let lib = getNumeric(libDmgInp);
+      let er = getNumeric(energyInp);
+      let total = a + cr + cd + lib + er;
+      totalSpan.innerText = total.toFixed(1);
+      return total;
+    }
+
+    // main grade calculation
+    function computeGrade() {
+      let total = updateTotalOnly();
+
+      let percent = (total / DENOMINATOR) * 100;
+      let percentDisplay = Math.min(percent, 100); 
+      percentSpan.innerText = percentDisplay.toFixed(2) + '%';
+
+      const p = percent;
+      let grade = '';
+      if (p >= 98) grade = 'SS';
+      else if (p >= 95) grade = 'S';
+      else if (p >= 90) grade = 'A';
+      else if (p >= 80) grade = 'B';
+      else if (p >= 50) grade = 'C';
+      else grade = 'Fail';
+
+      gradeSpan.innerText = grade;
+
+      // border color hint
+      gradeBox.style.borderColor = '#c6a6ff'; // reset
+      if (grade === 'SS') gradeBox.style.borderColor = '#ffdb9f';
+      else if (grade === 'Fail') gradeBox.style.borderColor = '#c45c6e';
+    }
+
+    calcBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      computeGrade();
+      calcBtn.classList.add('error-shake');
+      setTimeout(() => calcBtn.classList.remove('error-shake'), 300);
+    });
+
+    const inputs = [attackInp, critRateInp, critDmgInp, libDmgInp, energyInp];
+    inputs.forEach(inp => {
+      inp.addEventListener('input', function() {
+        updateTotalOnly();
+      });
+    });
+
+    updateTotalOnly();
+    percentSpan.innerText = '0.00%';
+    gradeSpan.innerText = '—';
+  })();
+</script>
+
+<!-- simple "fork me" style (text only, minimal) -->
+<div style="position: fixed; bottom: 12px; left: 12px; background: #1a1335; padding: 6px 16px; border-radius: 40px; border: 1px solid #6f5faa; color:#bcaaf5; font-size:0.8rem; backdrop-filter: blur(2px);">
+  ⚙️ <a href="https://github.com/shiraito983/aemeath-grader" style="color:#dac3ff; text-decoration: none;">github repo</a> 
+</div>
+</body>
+</html>
